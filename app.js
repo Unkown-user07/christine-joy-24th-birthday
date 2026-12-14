@@ -104,11 +104,15 @@ const NOTES = [
   'No matter how today went, you are deeply, completely loved.',
   'I choose you today, and all the ordinary days that come after.',
   'You make the world kinder just by being in it, palangga.',
-  'Your dreams matter to me. I will cheer for every single one.',
+  'Your dreams matter to me. I will cheer for every single one — always. ♡',
   'Take a breath, my love. You do not have to do it all at once.',
   'I would find my way back to you in every version of this life.',
   'You are enough, exactly as you are, right now, today.',
   'Happy birthday, palangga nako. My whole heart is yours. ♡',
+  'My future nurse — I am already so proud of you. Keep going. ♡',
+  'Eat on time, rest well, be healthy always, palangga. I need you here. ♡',
+  'Ug unta sa 24, dli na kaayo mag minaldita ha 😄 — pero palangga gihapon tika pirmi!',
+  'Every late night you studied was worth it. I see all your hard work, and I am proud.',
 ];
 
 /* ===================================================================
