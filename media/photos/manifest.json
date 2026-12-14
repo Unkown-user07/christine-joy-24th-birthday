@@ -1,5 +1,12 @@
 [
   {
+    "src": "media/photos/first_pic.jpg",
+    "caption": "Our very first pic ♡",
+    "faces": 2,
+    "type": "couple",
+    "hero": "left"
+  },
+  {
     "src": "media/photos/photo-01.jpg",
     "caption": "Memory 1",
     "faces": 2,
@@ -60,7 +67,7 @@
     "caption": "Memory 9",
     "faces": 2,
     "type": "couple",
-    "hero": "left"
+    "hero": null
   },
   {
     "src": "media/photos/photo-10.jpg",

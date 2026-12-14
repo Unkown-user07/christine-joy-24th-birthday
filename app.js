@@ -10,9 +10,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ── Chapter data ─────────────────────────────────────────────────── */
 const CHAPTERS = [
-  { title:'The first little forever',
-    body:'The beginning of us lives in all those firsts — the first plans, the first photos, the first time an ordinary evening felt like the best night of my life simply because you were there. I didn\'t know then how many favorite memories would follow, but I already knew I wanted to keep making them with you.',
-    img:'media/photos/photo-01.jpg', label:'APRIL 2025 · THE BEGINNING' },
+  { title:'Where It All Started — Our Very First Picture ♡',
+    body:'The beginning of us lives in all those firsts — that night by the illuminated fountain, the first plans, the first photos, the first time an ordinary evening felt like the best night of my life simply because you were there. I didn\'t know then how many favorite memories would follow, but I already knew I wanted to keep making them with you.',
+    img:'./media/photos/first_pic.jpg', label:'OUR VERY FIRST PICTURE' },
   { title:'A night worth keeping',
     body:'City lights, a fountain, and you beside me. I remember how easy it felt to be exactly where I was — no rushing, no pretending, just quiet happiness wrapped around the whole evening. If I could bottle one feeling from that night, it would be the warmth of getting to call you mine.',
     img:'media/photos/photo-02.jpg', label:'APRIL 2025 · OUR NIGHT OUT' },
@@ -21,7 +21,7 @@ const CHAPTERS = [
     img:'media/photos/photo-09.jpg', label:'APRIL 2025 · WALKING TOGETHER' },
   { title:'Arcade lights and silly wins',
     body:'A little friendly competition, bright arcade lights, and the happiest kind of chaos. I love how you turn an ordinary outing into a story I want to tell again. You bring out the most playful side of me, and I never want to stop laughing beside you.',
-    img:'media/photos/photo-10.jpg', label:'APRIL 2025 · PLAY DATE' },
+    img:'media/photos/photo-08.jpg', label:'APRIL 2025 · PLAY DATE' },
   { title:'A favorite kind of quiet',
     body:'Some memories are soft and simple: just us, taking our time, letting the world slow down for a while. I treasure these gentle chapters just as deeply as the big adventures. With you, even stillness feels full.',
     img:'media/photos/photo-15.jpg', label:'JUNE 2025 · JUST US' },
@@ -181,119 +181,107 @@ async function loadVideos() {
 /* ===================================================================
    WEB AUDIO ENGINE
 =================================================================== */
-let audioCtx = null, masterGain = null, reverbWet = null, delayNode = null,
-    feedbackGain = null, activeOsc = [], musicPlaying = false,
-    currentTrack = 0, volumeLevel = 0.3, scheduleTimer = null;
 
-const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
 
-const TRACKS = [
-  { title:'Happy Birthday My Love ❤️', bpm:88, meter:4,
-    melody:[65,65,67,65,70,69,65,65,67,65,72,70,65,65,77,74,70,69,67,75,75,74,70,72,70],
-    chords:[[53,57,60,65],[48,52,55,60],[53,57,60,65],[55,58,62,67],[50,53,57,62],[53,57,60,65],[48,52,55,60],[53,57,60,65]],
-    pad:[65,67,70,72] },
-  { title:'Forever With You (Love Letter Theme)', bpm:72, meter:4,
-    melody:[65,69,72,76,74,72,69,65,67,70,74,77,76,74,70,67],
-    chords:[[53,57,60,65],[48,52,55,60],[53,57,60,65],[50,53,57,62],[55,58,62,67],[53,57,60,65],[48,52,55,60],[53,57,60,65]],
-    pad:[60,64,67,69] },
-  { title:'Starlight Waltz for Christine Joy', bpm:84, meter:3,
-    melody:[72,74,76,77,76,74,72,69,67,65,67,69,72,76,79,81,79,76,72,70,69,67,65,64],
-    chords:[[53,57,60],[48,52,55],[53,57,60],[50,54,57],[55,58,62],[53,57,60],[48,52,55],[53,57,60]],
-    pad:[65,69,72] },
-];
 
-function setupAudio() {
-  if (audioCtx) return;
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = volumeLevel;
-  masterGain.connect(audioCtx.destination);
-  delayNode   = audioCtx.createDelay(1.5);  delayNode.delayTime.value = 0.38;
-  feedbackGain= audioCtx.createGain();      feedbackGain.gain.value   = 0.22;
-  reverbWet   = audioCtx.createGain();      reverbWet.gain.value      = 0.14;
-  delayNode.connect(feedbackGain); feedbackGain.connect(delayNode);
-  delayNode.connect(reverbWet);    reverbWet.connect(masterGain);
-}
+/* ===================================================================
+   DEDICATED AUDIO ENGINE — "Happy Birthday My Love ❤️"
+   Primary: ./media/audio/happy-birthday-my-love.mp3 (looping HTML5 <audio>)
+   Fallback: YouTube IFrame Player API (wk9_1j3937s)
+   =================================================================== */
+const SONG_TITLE = 'Happy Birthday My Love ❤️';
+const YT_VIDEO_ID = 'wk9_1j3937s';
+let localAudio = null;
+let ytPlayer = null;
+let ytReady = false;
+let musicPlaying = false;
+let volumeLevel = 0.30;
 
-function tone({ freq, start, dur, type='sine', amp=0.04, pan=0 }) {
-  const osc = audioCtx.createOscillator();
-  const env = audioCtx.createGain();
-  const p   = audioCtx.createStereoPanner();
-  osc.type = type; osc.frequency.value = freq; p.pan.value = pan;
-  env.gain.setValueAtTime(0.0001, start);
-  env.gain.exponentialRampToValueAtTime(amp, start + 0.04);
-  env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  osc.connect(env); env.connect(p); p.connect(masterGain); p.connect(delayNode);
-  osc.start(start); osc.stop(start + dur + 0.08); activeOsc.push(osc);
-}
-
-function stopAllOsc() { activeOsc.forEach(o => { try { o.stop(); } catch(_){} }); activeOsc = []; }
-
-function scheduleTrack() {
-  clearTimeout(scheduleTimer); stopAllOsc();
-  const tr = TRACKS[currentTrack], beat = 60 / tr.bpm;
-  const step = tr.meter === 3 ? beat : beat * 0.65;
-  const cycleLen = tr.melody.length * step;
-  const now = audioCtx.currentTime + 0.15;
-  for (let loop = 0; loop < 4; loop++) {
-    const base = now + loop * cycleLen;
-    for (let i = 0; i < tr.melody.length; i++) {
-      const at = base + i * step, n = tr.melody[i];
-      tone({ freq:hz(n),    start:at, dur:step*0.82, type:'triangle', amp:0.028, pan:(i%3-1)*0.2 });
-      tone({ freq:hz(n+12), start:at+0.01, dur:step*0.5, type:'sine', amp:0.011, pan:0.3 });
-      if (i % tr.meter === 0) {
-        const ch = tr.chords[Math.floor(i/tr.meter) % tr.chords.length];
-        tone({ freq:hz(ch[0]-12), start:at, dur:beat*0.9, type:'sine', amp:0.022, pan:0 });
-        ch.forEach((nn,j) => tone({ freq:hz(nn), start:at+0.02, dur:beat*0.7,
-          type:j===0?'sine':'triangle', amp:j===0?0.015:0.009, pan:j%2?0.28:-0.28 }));
-      }
-      if (tr.meter===3) tone({ freq:hz(tr.pad[i%tr.pad.length]), start:at+beat*0.55,
-        dur:beat*0.4, type:'sine', amp:0.007, pan:-0.3 });
-    }
-    for (let b = 0; b < tr.melody.length; b += tr.meter*2) {
-      const at = base + b*step;
-      tr.pad.forEach((nn,j) => tone({ freq:hz(nn-12), start:at, dur:beat*tr.meter*1.9,
-        type:'sine', amp:0.006, pan:j%2?0.4:-0.4 }));
-    }
+function getLocalAudio() {
+  if (!localAudio) {
+    localAudio = new Audio('./media/audio/happy-birthday-my-love.mp3');
+    localAudio.loop = true;
+    localAudio.preload = 'auto';
   }
-  scheduleTimer = setTimeout(() => { if (musicPlaying) scheduleTrack(); },
-    Math.max(1200, cycleLen * 3.6 * 1000));
+  localAudio.volume = volumeLevel;
+  return localAudio;
+}
+
+function loadYouTubeIframe() {
+  if (ytPlayer || document.getElementById('yt-hidden-player')) return;
+  const div = document.createElement('div');
+  div.id = 'yt-hidden-player';
+  div.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;';
+  document.body.appendChild(div);
+  if (!window.YT || !window.YT.Player) {
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+    window.onYouTubeIframeAPIReady = createYTPlayer;
+  } else {
+    createYTPlayer();
+  }
+}
+
+function createYTPlayer() {
+  ytPlayer = new YT.Player('yt-hidden-player', {
+    height: '1',
+    width: '1',
+    videoId: YT_VIDEO_ID,
+    playerVars: { autoplay: 0, loop: 1, playlist: YT_VIDEO_ID, controls: 0 },
+    events: {
+      onReady: e => {
+        ytReady = true;
+        e.target.setVolume(Math.round(volumeLevel * 100));
+        if (musicPlaying && (!localAudio || localAudio.paused)) {
+          e.target.playVideo();
+        }
+      },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED && musicPlaying) e.target.playVideo();
+      }
+    }
+  });
+}
+
+function applyVolume(level) {
+  volumeLevel = Math.max(0, Math.min(1, level));
+  if (localAudio) localAudio.volume = volumeLevel;
+  if (ytPlayer && ytReady && typeof ytPlayer.setVolume === 'function') {
+    ytPlayer.setVolume(Math.round(volumeLevel * 100));
+  }
 }
 
 async function startMusic() {
-  // On track 0: try local MP3 first, then YT IFrame, then Web Audio
-  if (currentTrack === 0 && !localAudio) {
-    try {
-      const a = tryLocalAudio();
-      await a.play();
-      localAudio = a;
-      $('#track-title').textContent = 'Happy Birthday My Love ❤️';
-    } catch(_) {
-      localAudio = null;
-      loadYouTubeIframe();
-      if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
-        ytPlayer.playVideo();
-        $('#track-title').textContent = 'Happy Birthday My Love ❤️';
-      }
+  const titleEl = $('#track-title');
+  if (titleEl) titleEl.textContent = SONG_TITLE;
+
+  try {
+    const audio = getLocalAudio();
+    await audio.play();
+  } catch (_) {
+    loadYouTubeIframe();
+    if (ytPlayer && ytReady && typeof ytPlayer.playVideo === 'function') {
+      ytPlayer.playVideo();
     }
   }
-  setupAudio(); await audioCtx.resume(); musicPlaying = true;
-  $('#music-pill').classList.add('playing'); $('#music-toggle').textContent = 'II';
-  if (!activeOsc.length) scheduleTrack();
+
+  musicPlaying = true;
+  $('#music-pill').classList.add('playing');
+  $('#music-toggle').textContent = 'II';
 }
+
 function pauseMusic() {
-  if (localAudio) { localAudio.pause(); }
-  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
-  musicPlaying = false; $('#music-pill').classList.remove('playing');
-  $('#music-toggle').textContent = '▶'; clearTimeout(scheduleTimer); stopAllOsc();
+  if (localAudio && !localAudio.paused) localAudio.pause();
+  if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
+    ytPlayer.pauseVideo();
+  }
+  musicPlaying = false;
+  $('#music-pill').classList.remove('playing');
+  $('#music-toggle').textContent = '▶';
 }
-function switchTrack(i) {
-  if (localAudio) { localAudio.pause(); localAudio = null; }
-  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
-  currentTrack = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
-  $('#track-title').textContent = TRACKS[currentTrack].title;
-  clearTimeout(scheduleTimer); stopAllOsc(); if (musicPlaying) scheduleTrack();
-}
+
+
 
 /* ===================================================================
    CONFETTI
@@ -330,13 +318,6 @@ function launchConfetti() {
     if (confettiBits.length) confettiRAF = requestAnimationFrame(draw);
     else ctx.clearRect(0,0,innerWidth,innerHeight);
   })();
-}
-
-function playChime() {
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  [72,76,79,84,88].forEach((n,i) =>
-    tone({ freq:hz(n), start:now+i*0.1, dur:0.9, type:'sine', amp:0.038, pan:(i-2)*0.25 }));
 }
 
 /* ===================================================================
@@ -434,7 +415,7 @@ function buildHeroCollage() {
   if (!art || !photos.length) return;
 
   const p1 = heroPhotos.center?.src || photos[0]?.src;
-  const p2 = heroPhotos.left?.src   || photos[1]?.src || photos[0]?.src;
+  const p2 = './media/photos/first_pic.jpg';
   const p3 = heroPhotos.right?.src  || photos[2]?.src || photos[0]?.src;
 
   art.innerHTML = `
@@ -449,8 +430,8 @@ function buildHeroCollage() {
       </div>
     </div>
     <div class="collage-mini collage-mini-left">
-      <img src="${p2}" alt="A couple memory">
-      <span>palangga ♡</span>
+      <img src="${p2}" alt="Our very first picture together at the fountain">
+      <span>our very first pic ♡</span>
     </div>
     <div class="collage-mini collage-mini-right">
       <img src="${p3}" alt="A couple memory">
@@ -497,11 +478,12 @@ function initCandles() {
 /* ===================================================================
    ANIMATED REEL  — always starts immediately, cycles all photos
 =================================================================== */
-let reelTimer = null, reelIndex = 0, reelRunning = false;
+let reelTimer = null, reelIndex = 0, reelRunning = false, reelPhotos = [];
 
 function buildReel() {
   const screen = $('#reel-screen');
   if (!screen || !photos.length) return;
+  reelPhotos = shuffleArray([...photos]);
 
   // Ensure the img element is there and has first photo
   let img = screen.querySelector('img');
@@ -510,7 +492,7 @@ function buildReel() {
     img.alt = 'Keepsake slideshow frame';
     screen.prepend(img);
   }
-  img.src = photos[0].src;
+  img.src = reelPhotos[0].src;
   img.classList.add('kb-active');
 
   let lbl = screen.querySelector('.reel-label');
@@ -523,7 +505,7 @@ function toggleReel() {
   const lbl  = $('#reel-screen .reel-label');
   const btn1 = $('#reel-play');
   const btn2 = $('#reel-toggle');
-  if (!img) return;
+  if (!img || !reelPhotos.length) return;
 
   if (reelRunning) {
     clearInterval(reelTimer); reelTimer=null; reelRunning=false;
@@ -536,10 +518,10 @@ function toggleReel() {
   if(btn2) btn2.textContent='Pause the reel ‖';
 
   function advance() {
-    reelIndex = (reelIndex+1) % photos.length;
+    reelIndex = (reelIndex+1) % reelPhotos.length;
     img.classList.remove('kb-active');
     void img.offsetWidth; // force reflow so CSS animation restarts
-    img.src = photos[reelIndex].src;
+    img.src = reelPhotos[reelIndex].src;
     img.classList.add('kb-active');
     if(lbl) lbl.textContent = CAPTIONS[reelIndex%CAPTIONS.length];
   }
@@ -575,21 +557,15 @@ function buildVideoGrid() {
     grid.append(fig);
   });
 
-  // Auto-duck music when any video plays
+  // Auto-pause/resume background music when any personal video clip plays
   $$('#video-grid video').forEach(vid => {
-    vid.addEventListener('play',() => {
-      musicBeforeVideo=musicPlaying;
-      if(audioCtx&&masterGain) {
-        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterGain.gain.setTargetAtTime(0.025, audioCtx.currentTime, 0.25);
-      }
+    vid.addEventListener('play', () => {
+      musicBeforeVideo = musicPlaying;
+      if (musicPlaying) pauseMusic();
     });
-    const restore=()=>{
-      if(audioCtx&&masterGain) {
-        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterGain.gain.setTargetAtTime(volumeLevel, audioCtx.currentTime, 0.5);
-        if(musicBeforeVideo&&!musicPlaying) startMusic();
-      }
+    const restore = () => {
+      const anyPlaying = $$('#video-grid video').some(v => !v.paused && !v.ended);
+      if (!anyPlaying && musicBeforeVideo && !musicPlaying) startMusic();
     };
     vid.addEventListener('pause', restore);
     vid.addEventListener('ended', restore);
@@ -611,49 +587,6 @@ function observeReveals() {
    MAIN INIT
 =================================================================== */
 
-/* ── YouTube IFrame fallback + local MP3 primary ─────────────────── */
-let ytPlayer = null;
-const YT_VIDEO_ID = 'wk9_1j3937s';
-
-function loadYouTubeIframe() {
-  if (ytPlayer || document.getElementById('yt-hidden-player')) return;
-  const div = document.createElement('div');
-  div.id = 'yt-hidden-player';
-  div.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;';
-  document.body.appendChild(div);
-  if (!window.YT) {
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
-    window.onYouTubeIframeAPIReady = createYTPlayer;
-  } else {
-    createYTPlayer();
-  }
-}
-function createYTPlayer() {
-  ytPlayer = new YT.Player('yt-hidden-player', {
-    height: '1', width: '1',
-    videoId: YT_VIDEO_ID,
-    playerVars: { autoplay: 0, loop: 1, playlist: YT_VIDEO_ID, controls: 0 },
-    events: {
-      onReady: e => { e.target.setVolume(30); },
-      onStateChange: e => {
-        if (e.data === YT.PlayerState.ENDED) e.target.playVideo();
-      }
-    }
-  });
-}
-
-// Try local MP3 first; fall back to YT IFrame
-let localAudio = null;
-function tryLocalAudio() {
-  const src = 'media/audio/happy-birthday-my-love.mp3';
-  localAudio = new Audio(src);
-  localAudio.loop = true;
-  localAudio.volume = 0.30;
-  return localAudio;
-}
-
 async function init() {
   await Promise.all([loadPhotos(), loadVideos()]);
 
@@ -667,7 +600,7 @@ async function init() {
   observeReveals();
   startAmbient();
 
-  $('#track-title').textContent = TRACKS[0].title;
+  $('#track-title').textContent = SONG_TITLE;
 
   /* Welcome */
   $('#open-gift').addEventListener('click', async () => {
@@ -676,15 +609,11 @@ async function init() {
   });
 
   /* Music pill */
-  $('#music-toggle').addEventListener('click', ()=> musicPlaying ? pauseMusic() : startMusic());
-  $('#next-track').addEventListener('click', ()=> switchTrack(currentTrack+1));
-  $('#volume').addEventListener('input', e=>{
-    volumeLevel=Number(e.target.value)/100;
-    if(masterGain) masterGain.gain.setTargetAtTime(volumeLevel, audioCtx.currentTime, 0.1);
-  });
-  $('#music-dismiss').addEventListener('click', ()=>{
-    volumeLevel=0; if(masterGain) masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.12);
-    $('#volume').value=0;
+  $('#music-toggle').addEventListener('click', () => musicPlaying ? pauseMusic() : startMusic());
+  $('#volume').addEventListener('input', e => applyVolume(Number(e.target.value) / 100));
+  $('#music-dismiss').addEventListener('click', () => {
+    applyVolume(0);
+    $('#volume').value = 0;
   });
 
   /* Shuffle memories button */
@@ -704,7 +633,7 @@ async function init() {
       const s=document.createElement('b'); s.className='smoke'; s.textContent='〰'; c.append(s);
       setTimeout(()=>s.remove(),2200);
     },i*38));
-    setTimeout(()=>{ $('#blessing').classList.add('show'); launchConfetti(); playChime(); },900);
+    setTimeout(()=>{ $('#blessing').classList.add('show'); launchConfetti(); },900);
   });
 
   /* Lightbox */
@@ -747,7 +676,7 @@ async function init() {
   /* Replay */
   $('#replay').addEventListener('click', async()=>{
     if(!musicPlaying) await startMusic();
-    launchConfetti(); playChime();
+    launchConfetti();
     window.scrollTo({top:0,behavior:'smooth'});
   });
 }
