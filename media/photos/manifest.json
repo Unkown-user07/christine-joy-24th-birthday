@@ -4,14 +4,14 @@
     "caption": "Memory 1",
     "faces": 2,
     "type": "couple",
-    "hero": "left"
+    "hero": "center"
   },
   {
     "src": "media/photos/photo-02.jpg",
     "caption": "Memory 2",
     "faces": 2,
     "type": "couple",
-    "hero": "right"
+    "hero": null
   },
   {
     "src": "media/photos/photo-03.jpg",
@@ -60,14 +60,14 @@
     "caption": "Memory 9",
     "faces": 2,
     "type": "couple",
-    "hero": null
+    "hero": "left"
   },
   {
     "src": "media/photos/photo-10.jpg",
     "caption": "Memory 10",
     "faces": 1,
     "type": "solo",
-    "hero": "center"
+    "hero": null
   },
   {
     "src": "media/photos/photo-11.jpg",
@@ -172,7 +172,7 @@
     "caption": "Memory 25",
     "faces": 2,
     "type": "couple",
-    "hero": null
+    "hero": "right"
   },
   {
     "src": "media/photos/photo-26.jpg",

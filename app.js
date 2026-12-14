@@ -188,7 +188,7 @@ let audioCtx = null, masterGain = null, reverbWet = null, delayNode = null,
 const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
 
 const TRACKS = [
-  { title:'Happy 24th Birthday Serenade', bpm:88, meter:4,
+  { title:'Happy Birthday My Love ❤️', bpm:88, meter:4,
     melody:[65,65,67,65,70,69,65,65,67,65,72,70,65,65,77,74,70,69,67,75,75,74,70,72,70],
     chords:[[53,57,60,65],[48,52,55,60],[53,57,60,65],[55,58,62,67],[50,53,57,62],[53,57,60,65],[48,52,55,60],[53,57,60,65]],
     pad:[65,67,70,72] },
@@ -261,15 +261,35 @@ function scheduleTrack() {
 }
 
 async function startMusic() {
+  // On track 0: try local MP3 first, then YT IFrame, then Web Audio
+  if (currentTrack === 0 && !localAudio) {
+    try {
+      const a = tryLocalAudio();
+      await a.play();
+      localAudio = a;
+      $('#track-title').textContent = 'Happy Birthday My Love ❤️';
+    } catch(_) {
+      localAudio = null;
+      loadYouTubeIframe();
+      if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.playVideo();
+        $('#track-title').textContent = 'Happy Birthday My Love ❤️';
+      }
+    }
+  }
   setupAudio(); await audioCtx.resume(); musicPlaying = true;
   $('#music-pill').classList.add('playing'); $('#music-toggle').textContent = 'II';
   if (!activeOsc.length) scheduleTrack();
 }
 function pauseMusic() {
+  if (localAudio) { localAudio.pause(); }
+  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
   musicPlaying = false; $('#music-pill').classList.remove('playing');
   $('#music-toggle').textContent = '▶'; clearTimeout(scheduleTimer); stopAllOsc();
 }
 function switchTrack(i) {
+  if (localAudio) { localAudio.pause(); localAudio = null; }
+  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
   currentTrack = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
   $('#track-title').textContent = TRACKS[currentTrack].title;
   clearTimeout(scheduleTimer); stopAllOsc(); if (musicPlaying) scheduleTrack();
@@ -590,6 +610,50 @@ function observeReveals() {
 /* ===================================================================
    MAIN INIT
 =================================================================== */
+
+/* ── YouTube IFrame fallback + local MP3 primary ─────────────────── */
+let ytPlayer = null;
+const YT_VIDEO_ID = 'wk9_1j3937s';
+
+function loadYouTubeIframe() {
+  if (ytPlayer || document.getElementById('yt-hidden-player')) return;
+  const div = document.createElement('div');
+  div.id = 'yt-hidden-player';
+  div.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;';
+  document.body.appendChild(div);
+  if (!window.YT) {
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+    window.onYouTubeIframeAPIReady = createYTPlayer;
+  } else {
+    createYTPlayer();
+  }
+}
+function createYTPlayer() {
+  ytPlayer = new YT.Player('yt-hidden-player', {
+    height: '1', width: '1',
+    videoId: YT_VIDEO_ID,
+    playerVars: { autoplay: 0, loop: 1, playlist: YT_VIDEO_ID, controls: 0 },
+    events: {
+      onReady: e => { e.target.setVolume(30); },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED) e.target.playVideo();
+      }
+    }
+  });
+}
+
+// Try local MP3 first; fall back to YT IFrame
+let localAudio = null;
+function tryLocalAudio() {
+  const src = 'media/audio/happy-birthday-my-love.mp3';
+  localAudio = new Audio(src);
+  localAudio.loop = true;
+  localAudio.volume = 0.30;
+  return localAudio;
+}
+
 async function init() {
   await Promise.all([loadPhotos(), loadVideos()]);
 

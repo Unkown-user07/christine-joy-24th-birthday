@@ -1366,3 +1366,8 @@ h2 em, h3 em, .reel-copy h3 em, .jar-copy h3 em { font-style: italic; color: var
   .yt-frame-wrap { padding-bottom: 56.25%; }
   .yt-copy { padding: 22px 20px; }
 }
+
+/* Mini polaroid portrait centering -- show faces not feet */
+.collage-mini img {
+  object-position: center 20%;
+}
