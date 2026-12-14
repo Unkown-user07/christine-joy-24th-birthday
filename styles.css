@@ -1265,3 +1265,104 @@ h2 em, h3 em, .reel-copy h3 em, .jar-copy h3 em { font-style: italic; color: var
   .track-info strong { max-width: 130px; }
   .header-heart { font-size: 26px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   DATE DISPLAY ELEMENTS (date-pill, hero-date-ribbon, blessing-date, letter-date)
+════════════════════════════════════════════════════════════════════ */
+
+/* Welcome curtain date pill */
+.date-pill {
+  display: inline-block;
+  margin: 10px auto 14px;
+  padding: 6px 20px;
+  background: var(--gold-grad);
+  color: var(--burgundy);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  border-radius: 44px;
+  box-shadow: 0 4px 14px #d4af3733;
+}
+
+/* Hero section date ribbon */
+.hero-date-ribbon {
+  display: inline-block;
+  margin: 12px 0 8px;
+  padding: 7px 22px;
+  background: linear-gradient(120deg, #d4af3722, #d4af3744 50%, #d4af3722);
+  border: 1px solid #d4af3766;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--rose-dk);
+}
+
+/* Cake blessing section date stamp */
+.blessing-date {
+  display: block;
+  font-size: 8px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold-dk);
+  margin-bottom: 10px;
+}
+
+/* Love letter date line */
+.letter-date {
+  font: italic 13px var(--serif);
+  color: var(--rose-dk);
+  margin-bottom: 24px;
+  letter-spacing: .04em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   YOUTUBE SONG CARD
+════════════════════════════════════════════════════════════════════ */
+.yt-card {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  background: var(--ivory);
+  border: 1px solid var(--gold);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.yt-frame-wrap {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  background: #26171b;
+}
+.yt-frame-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.yt-copy {
+  align-self: center;
+  padding: 32px 36px;
+}
+.yt-title {
+  font: 500 26px/1.3 var(--serif);
+  margin: 10px 0;
+  color: var(--burgundy);
+}
+.yt-title em { font-style: italic; color: var(--rose-dk); }
+.yt-desc {
+  font-size: 11px;
+  line-height: 2;
+  color: var(--muted);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .yt-card { grid-template-columns: 1fr; }
+  .yt-frame-wrap { padding-bottom: 56.25%; }
+  .yt-copy { padding: 22px 20px; }
+}
