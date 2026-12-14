@@ -112,10 +112,19 @@ const NOTES = [
 ];
 
 /* ===================================================================
-   PHOTO LOADER  — paths stored as "media/photos/photo-NN.jpg"
-   (root-relative, no leading slash, works on both localhost & GH Pages)
+   PHOTO LOADER + SHUFFLE
 =================================================================== */
 let photos = [];
+let heroPhotos = { center: null, left: null, right: null };
+
+function shuffleArray(arr) {
+  // Fisher-Yates in-place shuffle
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 async function loadPhotos() {
   try {
@@ -127,16 +136,28 @@ async function loadPhotos() {
   } catch (_) {}
 
   if (!photos.length) {
-    // Fallback: build paths directly
     photos = [];
-    for (let i = 1; i <= 30; i++) {
-      if (i === 23) continue; // photo-23 missing
+    for (let i = 1; i <= 31; i++) {
       photos.push({
         src: `media/photos/photo-${String(i).padStart(2,'0')}.jpg`,
         caption: `Memory ${i}`,
+        type: 'couple',
+        hero: null,
       });
     }
   }
+
+  // Extract hero assignments from manifest
+  photos.forEach(p => {
+    if (p.hero === 'center') heroPhotos.center = p;
+    else if (p.hero === 'left')  heroPhotos.left   = p;
+    else if (p.hero === 'right') heroPhotos.right  = p;
+  });
+  // Fallback hero assignments if manifest didn't include them
+  if (!heroPhotos.center) heroPhotos.center = photos.find(p => p.type === 'solo') || photos[0];
+  if (!heroPhotos.left)   heroPhotos.left   = photos.find(p => p.type === 'couple') || photos[1] || photos[0];
+  if (!heroPhotos.right)  heroPhotos.right  = photos.find(p => p.type === 'couple' && p !== heroPhotos.left) || photos[2] || photos[0];
+
   return photos;
 }
 
@@ -361,19 +382,24 @@ function buildReasons() {
 =================================================================== */
 const ROTS = [-2.1,1.4,-1.3,2.1,0.8,-1.7,1.9,-0.9,2.4,-1.6];
 
-function buildWall() {
+function buildWall(ordered) {
   const wall = $('#memory-wall');
-  photos.forEach((p,i) => {
+  wall.innerHTML = '';
+  const pool = ordered ? [...photos] : shuffleArray([...photos]);
+  pool.forEach((p, i) => {
     const fig = document.createElement('figure');
-    fig.className='polaroid reveal';
-    fig.style.setProperty('--rot', ROTS[i%ROTS.length]+'deg');
-    // p.src is already root-relative e.g. "media/photos/photo-01.jpg"
+    fig.className = 'polaroid reveal';
+    fig.style.setProperty('--rot', ROTS[i % ROTS.length] + 'deg');
     fig.innerHTML = `
-      <img loading="lazy" src="${p.src}" alt="${CAPTIONS[i%CAPTIONS.length]}">
-      <figcaption>${CAPTIONS[i%CAPTIONS.length]}</figcaption>`;
-    fig.addEventListener('click',()=>openLightbox(i));
+      <img loading="lazy" src="${p.src}" alt="${CAPTIONS[i % CAPTIONS.length]}">
+      <figcaption>${CAPTIONS[i % CAPTIONS.length]}</figcaption>`;
+    fig.addEventListener('click', () => {
+      const ri = photos.indexOf(p);
+      openLightbox(ri >= 0 ? ri : i);
+    });
     wall.append(fig);
   });
+  observeReveals();
 }
 
 /* ===================================================================
@@ -383,16 +409,13 @@ function buildHeroCollage() {
   const art = $('#hero-art');
   if (!art || !photos.length) return;
 
-  const p1 = photos[0]?.src || 'media/photos/photo-01.jpg';
-  const p2 = photos[1]?.src || 'media/photos/photo-02.jpg';
-  const p3 = photos[2]?.src || 'media/photos/photo-03.jpg';
+  const p1 = heroPhotos.center?.src || photos[0]?.src;
+  const p2 = heroPhotos.left?.src   || photos[1]?.src || photos[0]?.src;
+  const p3 = heroPhotos.right?.src  || photos[2]?.src || photos[0]?.src;
 
   art.innerHTML = `
-    <!-- rotating orbits -->
     <div class="orbit orbit-one"></div>
     <div class="orbit orbit-two"></div>
-
-    <!-- Main center portrait -->
     <div class="collage-main">
       <img src="${p1}" alt="Christine Joy — a favorite photo">
       <div class="collage-badge">
@@ -401,20 +424,14 @@ function buildHeroCollage() {
         <span>Queen ♡</span>
       </div>
     </div>
-
-    <!-- Mini polaroid — bottom-left -->
     <div class="collage-mini collage-mini-left">
       <img src="${p2}" alt="A couple memory">
       <span>palangga ♡</span>
     </div>
-
-    <!-- Mini polaroid — bottom-right -->
     <div class="collage-mini collage-mini-right">
       <img src="${p3}" alt="A couple memory">
       <span>forever ✧</span>
     </div>
-
-    <!-- Floral accents -->
     <span class="col-petal col-petal-a">✿</span>
     <span class="col-petal col-petal-b">❀</span>
     <span class="col-petal col-petal-c">✧</span>
@@ -601,6 +618,10 @@ async function init() {
     volumeLevel=0; if(masterGain) masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.12);
     $('#volume').value=0;
   });
+
+  /* Shuffle memories button */
+  const shuffleBtn = $('#shuffle-memories');
+  if (shuffleBtn) shuffleBtn.addEventListener('click', () => buildWall(false));
 
   /* Flip cards */
   $('#flip-all').addEventListener('click', ()=> $$('.reason-card').forEach(c=>c.classList.add('flipped')));

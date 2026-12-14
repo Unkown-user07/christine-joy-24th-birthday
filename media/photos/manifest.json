@@ -1,118 +1,219 @@
 [
   {
     "src": "media/photos/photo-01.jpg",
-    "caption": "Memory 1"
+    "caption": "Memory 1",
+    "faces": 2,
+    "type": "couple",
+    "hero": "left"
   },
   {
     "src": "media/photos/photo-02.jpg",
-    "caption": "Memory 2"
+    "caption": "Memory 2",
+    "faces": 2,
+    "type": "couple",
+    "hero": "right"
   },
   {
     "src": "media/photos/photo-03.jpg",
-    "caption": "Memory 3"
+    "caption": "Memory 3",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-04.jpg",
-    "caption": "Memory 4"
+    "caption": "Memory 4",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-05.jpg",
-    "caption": "Memory 5"
+    "caption": "Memory 5",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-06.jpg",
-    "caption": "Memory 6"
+    "caption": "Memory 6",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-07.jpg",
-    "caption": "Memory 7"
+    "caption": "Memory 7",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-08.jpg",
-    "caption": "Memory 8"
+    "caption": "Memory 8",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-09.jpg",
-    "caption": "Memory 9"
+    "caption": "Memory 9",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-10.jpg",
-    "caption": "Memory 10"
+    "caption": "Memory 10",
+    "faces": 1,
+    "type": "solo",
+    "hero": "center"
   },
   {
     "src": "media/photos/photo-11.jpg",
-    "caption": "Memory 11"
+    "caption": "Memory 11",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-12.jpg",
-    "caption": "Memory 12"
+    "caption": "Memory 12",
+    "faces": 1,
+    "type": "solo",
+    "hero": null
   },
   {
     "src": "media/photos/photo-13.jpg",
-    "caption": "Memory 13"
+    "caption": "Memory 13",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-14.jpg",
-    "caption": "Memory 14"
+    "caption": "Memory 14",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-15.jpg",
-    "caption": "Memory 15"
+    "caption": "Memory 15",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-16.jpg",
-    "caption": "Memory 16"
+    "caption": "Memory 16",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-17.jpg",
-    "caption": "Memory 17"
+    "caption": "Memory 17",
+    "faces": 3,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-18.jpg",
-    "caption": "Memory 18"
+    "caption": "Memory 18",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-19.jpg",
-    "caption": "Memory 19"
+    "caption": "Memory 19",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-20.jpg",
-    "caption": "Memory 20"
+    "caption": "Memory 20",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-21.jpg",
-    "caption": "Memory 21"
+    "caption": "Memory 21",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-22.jpg",
-    "caption": "Memory 22"
+    "caption": "Memory 22",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
+  },
+  {
+    "src": "media/photos/photo-23.jpg",
+    "caption": "Memory 23",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-24.jpg",
-    "caption": "Memory 24"
+    "caption": "Memory 24",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-25.jpg",
-    "caption": "Memory 25"
+    "caption": "Memory 25",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-26.jpg",
-    "caption": "Memory 26"
+    "caption": "Memory 26",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-27.jpg",
-    "caption": "Memory 27"
+    "caption": "Memory 27",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-28.jpg",
-    "caption": "Memory 28"
+    "caption": "Memory 28",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-29.jpg",
-    "caption": "Memory 29"
+    "caption": "Memory 29",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   },
   {
     "src": "media/photos/photo-30.jpg",
-    "caption": "Memory 30"
+    "caption": "Memory 30",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
+  },
+  {
+    "src": "media/photos/photo-31.jpg",
+    "caption": "Memory 31",
+    "faces": 2,
+    "type": "couple",
+    "hero": null
   }
 ]
